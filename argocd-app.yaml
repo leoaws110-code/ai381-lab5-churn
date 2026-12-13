@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: https://github.com/leoaws110-code/<اسم-المستودع>.git
+    repoURL: https://github.com/leoaws110-code/ai381-lab5-churn.git
     targetRevision: main
     path: deploy
   destination:
