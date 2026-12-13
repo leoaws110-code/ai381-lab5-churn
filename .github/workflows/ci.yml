@@ -15,6 +15,7 @@ jobs:
 
       - name: Validate YAML files
         run: |
+          pip install -q pyyaml
           python3 -c '
           import glob, yaml
           files = glob.glob("deploy/**/*.yaml", recursive=True) + glob.glob("deploy/*.yaml") + ["argocd-app.yaml"]
