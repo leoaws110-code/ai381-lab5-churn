@@ -56,19 +56,46 @@ def get_col(row, candidates):
     return None
 
 
+def run_evidently_shifted(v1_path: Path):
+    try:
+        import numpy as np
+        import pandas as pd
+        from evidently import Report
+        from evidently.presets import DataDriftPreset
+    except Exception as exc:
+        print(f"Evidently not available ({exc}); skipping HTML report.")
+        return
+
+    features = ["tenure_months", "monthly_charges", "contract", "internet_service", "support_calls"]
+    ref = pd.read_csv(v1_path)[features]
+    rng = np.random.default_rng(7)
+    cur = ref.sample(500, replace=True, random_state=7).reset_index(drop=True)
+    cur["tenure_months"] = (cur["tenure_months"] * 0.4).round().astype(int)
+    cur["monthly_charges"] = (cur["monthly_charges"] * 1.25 + rng.normal(0, 5, len(cur))).round(2)
+    cur.loc[rng.random(len(cur)) < 0.3, "contract"] = "month-to-month"
+
+    report = Report([DataDriftPreset()])
+    snapshot = report.run(reference_data=ref, current_data=cur)
+    out_html = Path("reports/drift_report.html")
+    snapshot.save_html(str(out_html))
+    print(f"Saved Evidently drift report to {out_html}")
+
+
 def main():
-    r1 = list(csv.DictReader(Path("data/churn_v1.csv").open(newline="", encoding="utf-8")))
-    r2 = list(csv.DictReader(Path("data/churn_v2.csv").open(newline="", encoding="utf-8")))
+    v1_path = Path("data/churn_v1.csv")
+    v2_path = Path("data/churn_v2.csv")
+    r1 = list(csv.DictReader(v1_path.open(newline="", encoding="utf-8")))
+    r2 = list(csv.DictReader(v2_path.open(newline="", encoding="utf-8")))
     print(f"v1 rows: {len(r1)} | v2 rows: {len(r2)}")
 
     md = [
-        "# Churn Data Drift Report (v1 vs v2)",
+        "# Churn Data Drift Report (v1 vs v2 & Shifted Requests)",
         "",
-        f"- Reference (`v1`): `data/churn_v1.csv` ({len(r1)} rows)",
-        f"- Current (`v2`): `data/churn_v2.csv` ({len(r2)} rows)",
+        f"- Reference (`v1`): `{v1_path}` ({len(r1)} rows)",
+        f"- Current (`v2`): `{v2_path}` ({len(r2)} rows)",
         "- Schema note: `monthly_charges` in `v1` appears as `monthly_fee` in `v2`.",
         "",
-        "## Numerical Features",
+        "## Numerical Features (v1 vs v2)",
         "| Feature (v1 -> v2) | v1 N | v2 N | PSI | Status | v1 Mean (SD) | v2 Mean (SD) |",
         "|---|---:|---:|---:|---|---|---|",
     ]
@@ -93,7 +120,7 @@ def main():
             f"{mean(a):.2f} ({pstdev(a):.2f}) | {mean(b):.2f} ({pstdev(b):.2f}) |"
         )
 
-    md.extend(["", "## Categorical Features", "| Feature | PSI | Status |", "|---|---:|---|"])
+    md.extend(["", "## Categorical Features (v1 vs v2)", "| Feature | PSI | Status |", "|---|---:|---|"])
     for col in ["contract", "internet_service"]:
         a = [str(x[col]).strip() for x in r1 if x.get(col) and str(x[col]).strip()]
         b = [str(x[col]).strip() for x in r2 if x.get(col) and str(x[col]).strip()]
@@ -102,8 +129,8 @@ def main():
         print(f"{col}: PSI={s:.4f} ({tag})")
         md.append(f"| `{col}` | {s:.4f} | {tag} |")
 
-    out_path = Path("drift/drift_summary.md")
-    out_path.write_text("\n".join(md) + "\n", encoding="utf-8")
+    Path("drift/drift_summary.md").write_text("\n".join(md) + "\n", encoding="utf-8")
+    run_evidently_shifted(v1_path)
 
 
 if __name__ == "__main__":

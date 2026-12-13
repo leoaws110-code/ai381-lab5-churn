@@ -1,17 +1,13 @@
-# Cost Estimation — `churn-api` (Lab 5)
+# Monthly Cost Estimate — `churn-api` (AKS vs. Azure Container Apps)
 
-## 1. Workload & Autoscaling Profile
-- **Deployment:** `churn-api` in namespace `default` (port `8000`, local port-forward on `8080`)
-- **HPA Target:** CPU utilization target `70%`, `minReplicas: 1`, `maxReplicas: 4`
-- **Observed Behavior:** Baseline CPU around `2%–3%`, reaching `39%` under sustained concurrent `/predict` requests with `1` active replica (`1/1 Running`).
+| Component / Metric | AKS (2 Small Nodes + LB + Monitoring) | Azure Container Apps (Scale to Zero) |
+|---|---|---|
+| **Compute** | 2 small worker VMs (~730 hrs/mo each) | Pay-per-request / active vCPU-sec; scales to 0 |
+| **Networking & Load Balancing** | Azure Load Balancer (Standard) + Ingress/Gateway | Built-in HTTP ingress & scale routing |
+| **Observability** | Prometheus/Grafana or Azure Monitor metrics | Built-in logs/metrics + optional workspace |
+| **Indicative Monthly Cost** | ~$70–$160/month (varies by VM SKU & region) | ~$0–$25/month for light/sporadic traffic |
 
-## 2. Local vs. Cloud Reference Estimate
-- **Local Minikube / WSL2:** `$0.00/month` direct cloud cost (uses local laptop CPU and memory).
-- **Indicative Small Cloud Node (e.g., 2 vCPU / 4–8 GB RAM, ~730 hrs/month):**
-  - Steady state (`1` replica): roughly `$15–$35/month` depending on cloud provider, region, and managed cluster fees.
-  - Burst scaling (`up to 4` replicas): scales horizontally when CPU approaches/exceeds target utilization, then scales back down once load drops.
-
-## 3. Cost Optimization Notes
-- Keep `minReplicas: 1` for light or bursty traffic to avoid paying for idle extra replicas.
-- Tune CPU/memory requests and limits so HPA reflects actual inference load.
-- Use sensible scale-down stabilization windows to prevent rapid scale-up/scale-down flapping.
+## When Each Choice Wins
+- **AKS wins** when traffic is steady and continuous, you need fine-grained Kubernetes control/custom operators, or you already run shared cluster workloads across multiple services.
+- **Azure Container Apps wins** when traffic is bursty or low with long idle periods, because scaling to zero eliminates idle compute cost.
+- **Trade-off to note:** Scaling to zero on Container Apps saves money at idle, but introduces cold-start latency on the first request after inactivity.
