@@ -6,7 +6,7 @@ metadata:
 spec:
   project: default
   source:
-    repoURL: <REPO_URL>
+    repoURL: https://github.com/leoaws110-code/<اسم-المستودع>.git
     targetRevision: main
     path: deploy
   destination:
