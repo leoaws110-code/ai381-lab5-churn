@@ -8,10 +8,13 @@ spec:
   source:
     repoURL: https://github.com/leoaws110-code/ai381-lab5-churn.git
     targetRevision: main
-    path: deploy/base
+    path: deploy
   destination:
     server: https://kubernetes.default.svc
     namespace: churn
   syncPolicy:
-    automated: {prune: true, selfHeal: true}
-    syncOptions: ["CreateNamespace=true"]
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
