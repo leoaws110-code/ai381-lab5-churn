@@ -1,13 +1,14 @@
-# Monthly Cost Estimate — `churn-api` (AKS vs. Azure Container Apps)
+# Monthly Cost Estimate: AKS vs. Azure Container Apps
 
-| Component / Metric | AKS (2 Small Nodes + LB + Monitoring) | Azure Container Apps (Scale to Zero) |
-|---|---|---|
-| **Compute** | 2 small worker VMs (~730 hrs/mo each) | Pay-per-request / active vCPU-sec; scales to 0 |
-| **Networking & Load Balancing** | Azure Load Balancer (Standard) + Ingress/Gateway | Built-in HTTP ingress & scale routing |
-| **Observability** | Prometheus/Grafana or Azure Monitor metrics | Built-in logs/metrics + optional workspace |
-| **Indicative Monthly Cost** | ~$70–$160/month (varies by VM SKU & region) | ~$0–$25/month for light/sporadic traffic |
+| Component / Option | AKS (2 Small Nodes + LB + Monitoring) | Azure Container Apps (Scale to Zero) |
+| --- | --- | --- |
+| Compute (nodes / vCPU & memory) | ~$60 – $95 / mo (2 small nodes running 24/7) | ~$0 – $15 / mo (scales to zero when idle) |
+| Load Balancer / Ingress | ~$15 – $25 / mo (Azure Load Balancer / Gateway) | Included / minimal consumption overhead |
+| Monitoring (Prometheus / Grafana / Logs) | ~$10 – $25 / mo (metrics/logs retention) | ~$0 – $10 / mo (lightweight log/metric usage) |
+| **Estimated Monthly Total** | **~$85 – $145 / month** | **~$0 – $25 / month** |
 
-## When Each Choice Wins
-- **AKS wins** when traffic is steady and continuous, you need fine-grained Kubernetes control/custom operators, or you already run shared cluster workloads across multiple services.
-- **Azure Container Apps wins** when traffic is bursty or low with long idle periods, because scaling to zero eliminates idle compute cost.
-- **Trade-off to note:** Scaling to zero on Container Apps saves money at idle, but introduces cold-start latency on the first request after inactivity.
+## When Each Option Wins
+
+1. **Azure Container Apps** wins for low-traffic, spiky, or cost-sensitive academic/early-stage workloads because scaling to zero eliminates idle compute spend while keeping deployment simple.
+2. **AKS** wins when you need full Kubernetes control, custom operators/CRDs, consistent low-latency warm pods under steady traffic, or complex multi-workload cluster isolation.
+3. For a small `churn-api` service with intermittent traffic, Azure Container Apps is usually far cheaper, whereas AKS becomes worthwhile once traffic is steady and Kubernetes-native customization is required.
