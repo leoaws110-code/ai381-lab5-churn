@@ -11,4 +11,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/leoaws110-code/ai381-lab5-churn
-    newTag: this-tag-does-not-exist
+    newTag: latest
